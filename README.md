@@ -4,9 +4,7 @@
 
 A Computer Networks semester project designed to investigate how network conditions affect real TCP and UDP communication through controlled experiments, custom socket programming, and packet-level analysis.
 
-> **Project status:** Phase 1 repository structure is in place. The networking programs and API are planned.
-
-## Phase 1 repository layout
+## Repository layout
 
 | Directory | Purpose |
 | --- | --- |
@@ -14,7 +12,29 @@ A Computer Networks semester project designed to investigate how network conditi
 | `sockets/` | Course TCP server and client for the four connection tests |
 | `network_engine/` | Standalone NetResilience TCP and UDP measurement programs |
 | `tests/` | Repeatable checks for implemented features |
-| `docs/` | [Phase 1 progress and evidence](docs/progress.md) |
+| `docs/` | [Project notes and evidence](docs/progress.md) |
+
+## Windows setup
+
+From the repository root, create a Python 3.12 virtual environment and install the backend dependencies.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+```
+
+On a new checkout, copy the configuration template once.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Set `SERVER_IP` to the host laptop's LAN IPv4 address and fill in the local PostgreSQL password in `DATABASE_URL`. Generate private values for `JWT_SECRET` and `FERNET_KEY`, respectively, with the following commands and paste each result into your local `.env`.
+
+```powershell
+.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
+.\.venv\Scripts\python.exe -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
 
 ## Overview
 
@@ -86,17 +106,6 @@ The management application and experimental network will be separated so that ne
 - Latency, packet loss, throughput, and goodput
 - Network isolation, authentication, encryption, and firewalls
 
-## Development Roadmap
-
-- [ ] Finalize project scope and architecture.
-- [ ] Complete the official backend, database, authentication, and socket requirements.
-- [ ] Establish the isolated Linux network topology.
-- [ ] Implement and test the TCP/UDP networking engine.
-- [ ] Integrate network impairments, metrics, and packet capture.
-- [ ] Build the experiment management API and Vue dashboard.
-- [ ] Complete security, deployment, and containerization requirements.
-- [ ] Validate results, prepare documentation, and rehearse the final demonstration.
-
 ## Academic Information
 
 | | |
@@ -108,10 +117,6 @@ The management application and experimental network will be separated so that ne
 | Instructor | Dr. Anam Zahid |
 | Group | 7 |
 | Team | BSCS25040, BSCS25133 |
-
-## Getting Started
-
-Installation instructions, experiment commands, and reproducible test configurations will be added once the initial implementation is available.
 
 ## Intended Use
 

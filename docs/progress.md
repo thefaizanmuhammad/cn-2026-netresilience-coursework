@@ -6,6 +6,12 @@ Set up folders for the backend, the course socket exercise, the TCP/UDP experime
 
 The Python launcher listed Python 3.14.3. PostgreSQL 18 was installed with its service stopped. The course requires Python 3.12 for Stage 2 and PostgreSQL 16 for Stage 6.
 
+## Stage 2 — Python dependencies and environment
+
+Installed Python 3.12.10 and created a project-local virtual environment. Pinned the nine direct backend dependencies in `backend/requirements.txt`. The README includes setup commands for the second laptop. Each laptop uses its own private `.env`; the shared template contains placeholders.
+
+All nine packages imported successfully. The virtual environment satisfied the requirements file and `pip check` found no broken requirements. A configuration check verified the loopback database URL, an HS256 sign/verify round trip, and a Fernet encrypt/decrypt round trip. PostgreSQL connectivity will be tested in Stage 6.
+
 ## Phase 1 requirements and evidence
 
 Source: the six-page ITU Phase 1 manual, *Backend, Database & Sockets*. Stage numbers refer to the team's development plan. All experiments below are pending.
