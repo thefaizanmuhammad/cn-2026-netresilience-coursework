@@ -4,7 +4,17 @@
 
 A Computer Networks semester project designed to investigate how network conditions affect real TCP and UDP communication through controlled experiments, custom socket programming, and packet-level analysis.
 
-> **Project status:** Planning and architecture design. The features described below are proposed and have not yet been implemented.
+> **Project status:** Phase 1 repository structure is in place. The networking programs and API are planned.
+
+## Phase 1 repository layout
+
+| Directory | Purpose |
+| --- | --- |
+| `backend/app/` | FastAPI application and PostgreSQL integration |
+| `sockets/` | Course TCP server and client for the four connection tests |
+| `network_engine/` | Standalone NetResilience TCP and UDP measurement programs |
+| `tests/` | Repeatable checks for implemented features |
+| `docs/` | [Phase 1 progress and evidence](docs/progress.md) |
 
 ## Overview
 

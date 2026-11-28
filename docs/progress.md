@@ -1,0 +1,37 @@
+# NetResilience progress
+
+## Stage 1 — Project structure
+
+Set up folders for the backend, the course socket exercise, the TCP/UDP experiments, and tests. The README now links to this log. Git ignores both `.env` and `backend/.env`.
+
+The Python launcher listed Python 3.14.3. PostgreSQL 18 was installed with its service stopped. The course requires Python 3.12 for Stage 2 and PostgreSQL 16 for Stage 6.
+
+## Phase 1 requirements and evidence
+
+Source: the six-page ITU Phase 1 manual, *Backend, Database & Sockets*. Stage numbers refer to the team's development plan. All experiments below are pending.
+
+| Stage | Implementation or check | Evidence to collect |
+| --- | --- | --- |
+| 1–2 | Use one shared Git repository, ignore `.env`, and configure Python 3.12. Both partners contribute their own work during the project. | Git history from both partners by phase completion. Stage 1 has no required screenshot. |
+| 3–5 | Use standard Python TCP sockets on port 9000. The client sends a message and prints the reply. The server prints the accepted peer IP and port and replies LOCAL for loopback or its own IP, REMOTE otherwise. | Record the four trials below. While a client is connected, capture `netstat -an` showing ESTABLISHED and both endpoints. |
+| 6–7 | Use PostgreSQL 16 on IPv4 loopback only, port 5432. Load `DATABASE_URL` from `.env`. Access records through SQLAlchemy ORM with psycopg2-binary. Avoid string-built SQL. | With the backend connected, capture the loopback TCP connection in netstat. From the partner laptop test the server LAN IP on 5432 and record the failed connection. |
+| 8–10 | Run FastAPI with Uvicorn on 0.0.0.0:8000. Use versioned routes, GET, POST, PUT or PATCH, DELETE, consistent JSON, and Pydantic validation returning 400 for invalid input. Persist experiment profiles as form records. The manual illustrates `/api/v1/records`. | Capture actual 200, 201, 400, 401, 403, 404 and 500 responses with `curl.exe -v` and matching backend logs as the routes become available. |
+| 9 | GET `/api/v1/health` returns hostname, an environment-configured IP, and a database reachability boolean. GET `/api/v1/whoami` uses `request.client.host` and returns client IP, server IP and local or remote. | Capture health with PostgreSQL running and again after stopping it. Capture whoami from this PC over loopback and from the partner PC over LAN. |
+| 11–13 | Support registration, POST `/api/v1/auth/login` with email and password, logout, change password, and `/api/v1/auth/me` with user and role. Hash passwords with bcrypt. Verify PyJWT HS256 signature and 15–30 minute expiry on each protected request. Check user/admin roles in middleware. | Capture login cookie flags with verbose curl and decode the JWT header and claims. Explain what the signature protects and why claims can be read. Check an admin route logged out (401), as a user (403), and as an admin. |
+| 12–14 | Deliver the JWT in an HttpOnly, SameSite=Strict cookie. Use `COOKIE_SECURE=false` for Phase 1 HTTP and enable Secure with HTTPS. Load the JWT secret, Fernet key and DB credentials with python-dotenv. Encrypt a sensitive form field, for example a profile contact phone, and decrypt it in the authorized API response. | Compare a test user's stored bcrypt hash and the corresponding form record's ciphertext with the authorized API output. Use synthetic contact details. |
+| 15–17 | Build and verify standalone TCP/UDP measurements as a NetResilience extension. Finish the official checks using curl or FastAPI's docs. | Keep actual measurements and complete any pending manual evidence. The manual places Nginx rate-limit and firewall-versus-HTTP comparisons in Phase 3. |
+
+## Socket trials
+
+Use both laptops on the same Wi-Fi or hotspot. Record actual server and client output, peer addresses and results in a filled test table. In trial 2, the client supplies the refusal evidence because the server never accepts that connection. If trial 4 fails, check the inbound firewall rule for TCP 9000.
+
+| Trial | Server bind | Client location and destination | Expected observation |
+| --- | --- | --- | --- |
+| 1 | 127.0.0.1 | Server laptop to 127.0.0.1 | LOCAL, loopback peer |
+| 2 | 127.0.0.1 | Partner laptop to server LAN IP | Connection refused |
+| 3 | 0.0.0.0 | Server laptop to its own LAN IP | LOCAL, server LAN IP as peer |
+| 4 | 0.0.0.0 | Partner laptop to server LAN IP | REMOTE, partner LAN IP as peer |
+
+## Questions for the team's report
+
+Use the collected evidence to explain sockets and the TCP four-tuple, listening and accepted sockets, the peer addresses in trials 1 and 3, the bind addresses and refusal in trial 2, and why the database accepts only loopback connections.
