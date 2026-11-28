@@ -12,6 +12,12 @@ Installed Python 3.12.10 and created a project-local virtual environment. Pinned
 
 All nine packages imported successfully. The virtual environment satisfied the requirements file and `pip check` found no broken requirements. A configuration check verified the loopback database URL, an HS256 sign/verify round trip, and a Fernet encrypt/decrypt round trip. PostgreSQL connectivity will be tested in Stage 6.
 
+## Stage 3 — TCP socket server
+
+Run `python sockets/server.py` for loopback or `python sockets/server.py --host 0.0.0.0` for LAN testing. The server listens on port 9000, logs the client's IPv4 address and port, and replies LOCAL or REMOTE after receiving data. Press Ctrl+C to stop it.
+
+Short socket checks on the server laptop received LOCAL twice over loopback and twice via its Wi-Fi address. For both bind modes the server continued accepting connections after a client disconnected without sending data. The official four-trial table, partner-laptop observations and established-connection capture are pending Stage 5.
+
 ## Phase 1 requirements and evidence
 
 Source: the six-page ITU Phase 1 manual, *Backend, Database & Sockets*. Stage numbers refer to the team's development plan. All experiments below are pending.
