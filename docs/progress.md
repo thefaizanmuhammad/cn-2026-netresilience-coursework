@@ -18,6 +18,12 @@ Run `python sockets/server.py` for loopback or `python sockets/server.py --host 
 
 Short socket checks on the server laptop received LOCAL twice over loopback and twice via its Wi-Fi address. For both bind modes the server continued accepting connections after a client disconnected without sending data. The official four-trial table, partner-laptop observations and established-connection capture are pending Stage 5.
 
+## Stage 4 — TCP socket client
+
+With the server running, open a second PowerShell window in the repository and run `python sockets/client.py 127.0.0.1`. The client sends a greeting to port 9000 and prints the server's reply. For LAN use, pass the server laptop's Wi-Fi IPv4 address instead.
+
+On this laptop the client received LOCAL over both loopback and the Wi-Fi address. With the server stopped, the loopback attempt reported a refused connection and exited with code 1. A separate local test listener confirmed the client could read a reply split across two writes and reject empty or oversized replies. The two-laptop trials and the netstat capture are scheduled for Stage 5.
+
 ## Phase 1 requirements and evidence
 
 Source: the six-page ITU Phase 1 manual, *Backend, Database & Sockets*. Stage numbers refer to the team's development plan. All experiments below are pending.
