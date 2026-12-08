@@ -47,6 +47,16 @@ Install PostgreSQL 16 and configure it to listen on `127.0.0.1:5432`. As a Postg
 
 The first command checks database connectivity. The second creates the tables if they are missing.
 
+### Run the API
+
+With PostgreSQL running and its tables created, start FastAPI from the repository root.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --no-proxy-headers
+```
+
+Open [API docs](http://127.0.0.1:8000/docs) for the request schemas. Health and connection information live at `/api/v1/health` and `/api/v1/whoami`.
+
 ## Overview
 
 Applications that perform well under ideal network conditions may become slow or unreliable when exposed to latency, packet loss, congestion, or limited bandwidth.

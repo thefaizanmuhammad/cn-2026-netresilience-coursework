@@ -59,6 +59,20 @@ The partner-laptop check for port 5432 is deferred to final verification. The HT
 
 Created the users and experiment profiles tables. Profiles reference their owner and include an optional binary column for the encrypted contact phone. Table creation ran twice successfully. A live database check wrote and read a user and profile, verified the default user role, and confirmed that duplicate emails, a bad role, a missing owner, and invalid experiment settings are rejected. The test transaction was rolled back.
 
+## Stage 8 — FastAPI application
+
+Ran FastAPI through Uvicorn on port 8000 with proxy headers disabled so the application uses the TCP peer address. API responses use an `ok` flag and either `data` or `error`. Invalid fields, unknown fields and missing query parameters returned HTTP 400. A record query with PostgreSQL stopped returned a JSON HTTP 500 response.
+
+## Stage 9 — Health and whoami
+
+Health returned HTTP 200 with `database: true` while PostgreSQL was running, `false` after stopping it, then `true` after restarting it. Whoami returned `local` over both loopback and the laptop's own Wi-Fi address. The partner-laptop request remains deferred to final verification.
+
+## Stage 10 — Experiment profile CRUD
+
+The `/api/v1/records` routes list, create, read, replace and delete profiles in PostgreSQL. During local development, callers supply an existing user's ID in the `owner_id` query parameter. The routes accept requests over loopback only until JWT authentication can supply the owner. Use disposable development data until then.
+
+Live HTTP checks returned 201 for create and 200 for list, read, replace and delete. A direct PostgreSQL query confirmed the replacement persisted. The API returned 404 for the deleted profile and for a lookup under the other test owner. A request via the laptop's Wi-Fi address returned 403. Temporary users and records were cleaned up after testing.
+
 ## Phase 1 requirements and evidence
 
 Source: the six-page ITU Phase 1 manual, *Backend, Database & Sockets*. Stage numbers refer to the team's development plan.
