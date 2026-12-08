@@ -73,6 +73,20 @@ python network_engine/tcp_client.py 127.0.0.1 --bytes 1048576
 
 The sender reports a one-byte application round trip and payload goodput measured through the receiver's confirmation. The measurement receiver listens on port 9001. Press Ctrl+C in its terminal to stop it.
 
+### Run a UDP measurement
+
+Start the receiver in one terminal and send probes from a second terminal.
+
+```powershell
+python network_engine/udp_server.py
+```
+
+```powershell
+python network_engine/udp_client.py 127.0.0.1 --count 20 --bytes 256
+```
+
+The receiver listens on UDP port 9002. The sender reports application RTT for replies received within 250 ms. The missed-reply rate covers the whole round trip, so a missed reply can reflect loss in either direction or a late reply.
+
 ## Overview
 
 Applications that perform well under ideal network conditions may become slow or unreliable when exposed to latency, packet loss, congestion, or limited bandwidth.

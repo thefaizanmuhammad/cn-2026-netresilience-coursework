@@ -97,6 +97,16 @@ The standalone sender and receiver use TCP port 9001. The sender times a one-byt
 
 The receiver confirmed transfers of 1, 1,048,576, 2,097,161 and 67,108,864 bytes. The 1 MiB loopback run measured 0.135 ms application RTT and 11,747.105 Mbit/s payload goodput. These values describe a same-machine run through the local TCP stack. The sender rejected invalid sizes and reported a stopped receiver, and the receiver continued serving after an invalid probe.
 
+## Stage 16 — UDP performance measurement
+
+The standalone sender sends numbered UDP probes to port 9002 and matches each reply to the current probe. It reports application RTT and missed replies using a 250 ms deadline. A real loopback run received all 20 replies with 0.145 ms mean RTT. A controlled local test delayed the first reply past its deadline and received the other three, producing 25% round-trip loss. The sender rejected out-of-range counts and payload sizes.
+
+## Stage 17 — Final local verification
+
+Re-ran the same-laptop course socket trials and both standalone measurement tools. The API smoke test ran against PostgreSQL 16 and verified health, whoami, registration, login, logout, password change, bcrypt storage, HS256 cookie settings, role checks, complete profile CRUD, owner isolation, and Fernet ciphertext at rest. The database reported a loopback-only bind. Disposable API test rows were cleaned up. Earlier entries record the live database outage and established TCP captures.
+
+When the partner laptop is available, record socket trials 2 and 4, remote whoami over port 8000, and the failed LAN connection to PostgreSQL port 5432. For submission, gather the actual response and database evidence listed below, answer the five networking questions, and confirm both partners' commits in the shared repository.
+
 ## Phase 1 requirements and evidence
 
 Source: the six-page ITU Phase 1 manual, *Backend, Database & Sockets*. Stage numbers refer to the team's development plan.
