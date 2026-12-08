@@ -36,6 +36,17 @@ Set `SERVER_IP` to the host laptop's LAN IPv4 address and fill in the local Post
 .\.venv\Scripts\python.exe -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
 
+### Local database
+
+Install PostgreSQL 16 and configure it to listen on `127.0.0.1:5432`. As a PostgreSQL administrator, create a login role named `netresilience` with the password from your local `DATABASE_URL`, then create a database named `netresilience` owned by that role. Start PostgreSQL and run the following from the repository root.
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.app.database
+.\.venv\Scripts\python.exe -m backend.app.models
+```
+
+The first command checks database connectivity. The second creates the tables if they are missing.
+
 ## Overview
 
 Applications that perform well under ideal network conditions may become slow or unreliable when exposed to latency, packet loss, congestion, or limited bandwidth.

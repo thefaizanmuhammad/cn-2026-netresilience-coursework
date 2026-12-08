@@ -35,6 +35,30 @@ TCP    127.0.0.1:51623        127.0.0.1:9000         ESTABLISHED
 
 Local Stage 5 work is complete. The team deferred trials 2 and 4 to final Phase 1 verification because the partner laptop was unavailable. Once it is available, capture the client error for trial 2 and the server and client output for trial 4. During the same session, verify remote `/api/v1/whoami` on port 8000 and confirm that PostgreSQL port 5432 is unreachable over the LAN once those services are ready.
 
+## Stage 6 — PostgreSQL connection
+
+Installed PostgreSQL 16.16 from the EDB Windows binaries in a user-local directory. The `netresilience` role and database use the credentials from the private `.env`. The connection check passed while PostgreSQL was running, failed after stopping it, and passed after restarting it. The server listens only at `127.0.0.1:5432`.
+
+Windows showed the established connection while SQLAlchemy held it open:
+
+```text
+TCP    127.0.0.1:5432         127.0.0.1:52370        ESTABLISHED
+TCP    127.0.0.1:52370        127.0.0.1:5432         ESTABLISHED
+```
+
+This installation starts manually. After a reboot, start it from PowerShell:
+
+```powershell
+$pgRoot = Join-Path $env:LOCALAPPDATA 'NetResilience\postgresql-16'
+& "$pgRoot\pgsql\bin\pg_ctl.exe" -D "$pgRoot\data" -l "$pgRoot\postgres.log" -w start
+```
+
+The partner-laptop check for port 5432 is deferred to final verification. The HTTP health response can be captured once the API is running.
+
+## Stage 7 — Database models
+
+Created the users and experiment profiles tables. Profiles reference their owner and include an optional binary column for the encrypted contact phone. Table creation ran twice successfully. A live database check wrote and read a user and profile, verified the default user role, and confirmed that duplicate emails, a bad role, a missing owner, and invalid experiment settings are rejected. The test transaction was rolled back.
+
 ## Phase 1 requirements and evidence
 
 Source: the six-page ITU Phase 1 manual, *Backend, Database & Sockets*. Stage numbers refer to the team's development plan.
