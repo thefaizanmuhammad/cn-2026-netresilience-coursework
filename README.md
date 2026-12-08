@@ -59,6 +59,20 @@ Open [API docs](http://127.0.0.1:8000/docs) for the request schemas. Health and 
 
 In the API docs, register and log in with an email and password using the `/api/v1/auth` routes. The browser stores the login cookie and sends it to protected routes such as `/api/v1/auth/me` and `/api/v1/records`. Each experiment profile belongs to the signed-in user.
 
+### Run a TCP measurement
+
+From the repository root, start the receiver in one terminal and run the sender in a second terminal.
+
+```powershell
+python network_engine/tcp_server.py
+```
+
+```powershell
+python network_engine/tcp_client.py 127.0.0.1 --bytes 1048576
+```
+
+The sender reports a one-byte application round trip and payload goodput measured through the receiver's confirmation. The measurement receiver listens on port 9001. Press Ctrl+C in its terminal to stop it.
+
 ## Overview
 
 Applications that perform well under ideal network conditions may become slow or unreliable when exposed to latency, packet loss, congestion, or limited bandwidth.

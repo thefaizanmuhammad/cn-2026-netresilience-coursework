@@ -85,6 +85,18 @@ Login sets an HttpOnly, SameSite=Strict cookie scoped to `/api/v1`, with a 20-mi
 
 Middleware verifies the JWT and reads the current role from PostgreSQL. `GET /api/v1/admin/status` returned 401 while signed out, 403 as a normal user and 200 after promoting a disposable test account in the database. Profile routes derive ownership from the signed-in user. A second user could neither read, update nor delete the first user's profile, and attempting to supply another owner's ID in the query had no effect. The test rows were removed after verification.
 
+## Stage 14 — Sensitive field encryption
+
+Profiles accept an optional `contact_phone`. The API encrypts it into `contact_phone_encrypted` with the Fernet key from the local `.env`. Authorized responses return the decrypted value and use `Cache-Control: no-store`. A full replacement clears the contact phone when the field is omitted or set to null. Keep the same key for existing records so they remain readable.
+
+Live checks compared PostgreSQL ciphertext with the synthetic phone returned by the API. The profile owner could add, read, change and clear the phone. Another user received 404 and a signed-out request received 401. Profiles without a phone remained readable. Invalid ciphertext produced a controlled 500. Test records and accounts were removed after verification.
+
+## Stage 15 — TCP performance measurement
+
+The standalone sender and receiver use TCP port 9001. The sender times a one-byte echo for application RTT, sends the requested payload, and reports goodput from the confirmed byte count and transfer time. The transfer time includes the receiver's confirmation. The receiver defaults to loopback and the sender accepts payloads from 1 byte to 64 MiB.
+
+The receiver confirmed transfers of 1, 1,048,576, 2,097,161 and 67,108,864 bytes. The 1 MiB loopback run measured 0.135 ms application RTT and 11,747.105 Mbit/s payload goodput. These values describe a same-machine run through the local TCP stack. The sender rejected invalid sizes and reported a stopped receiver, and the receiver continued serving after an invalid probe.
+
 ## Phase 1 requirements and evidence
 
 Source: the six-page ITU Phase 1 manual, *Backend, Database & Sockets*. Stage numbers refer to the team's development plan.
