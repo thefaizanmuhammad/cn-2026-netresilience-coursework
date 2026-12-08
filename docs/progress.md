@@ -24,9 +24,20 @@ With the server running, open a second PowerShell window in the repository and r
 
 On this laptop the client received LOCAL over both loopback and the Wi-Fi address. With the server stopped, the loopback attempt reported a refused connection and exited with code 1. A separate local test listener confirmed the client could read a reply split across two writes and reject empty or oversized replies. The two-laptop trials and the netstat capture are scheduled for Stage 5.
 
+## Stage 5 — Socket connection tests
+
+Ran trials 1 and 3 with the course server and client at commit `6f28e28`. Both clients printed `LOCAL`. In trial 1 the client was paused just before sending the greeting so Windows could show the established connection. After the capture the client resumed and received the server's reply. The two rows below are the server and client views of that one connection.
+
+```text
+TCP    127.0.0.1:9000         127.0.0.1:51623        ESTABLISHED
+TCP    127.0.0.1:51623        127.0.0.1:9000         ESTABLISHED
+```
+
+Local Stage 5 work is complete. The team deferred trials 2 and 4 to final Phase 1 verification because the partner laptop was unavailable. Once it is available, capture the client error for trial 2 and the server and client output for trial 4. During the same session, verify remote `/api/v1/whoami` on port 8000 and confirm that PostgreSQL port 5432 is unreachable over the LAN once those services are ready.
+
 ## Phase 1 requirements and evidence
 
-Source: the six-page ITU Phase 1 manual, *Backend, Database & Sockets*. Stage numbers refer to the team's development plan. All experiments below are pending.
+Source: the six-page ITU Phase 1 manual, *Backend, Database & Sockets*. Stage numbers refer to the team's development plan.
 
 | Stage | Implementation or check | Evidence to collect |
 | --- | --- | --- |
@@ -43,12 +54,12 @@ Source: the six-page ITU Phase 1 manual, *Backend, Database & Sockets*. Stage nu
 
 Use both laptops on the same Wi-Fi or hotspot. Record actual server and client output, peer addresses and results in a filled test table. In trial 2, the client supplies the refusal evidence because the server never accepts that connection. If trial 4 fails, check the inbound firewall rule for TCP 9000.
 
-| Trial | Server bind | Client location and destination | Expected observation |
-| --- | --- | --- | --- |
-| 1 | 127.0.0.1 | Server laptop to 127.0.0.1 | LOCAL, loopback peer |
-| 2 | 127.0.0.1 | Partner laptop to server LAN IP | Connection refused |
-| 3 | 0.0.0.0 | Server laptop to its own LAN IP | LOCAL, server LAN IP as peer |
-| 4 | 0.0.0.0 | Partner laptop to server LAN IP | REMOTE, partner LAN IP as peer |
+| Trial | Server bind | Client location and destination | Expected | Observed |
+| --- | --- | --- | --- | --- |
+| 1 | 127.0.0.1 | Server laptop to 127.0.0.1 | LOCAL | Server logged `Reply to 127.0.0.1:51623: LOCAL`. Client printed `LOCAL`. |
+| 2 | 127.0.0.1 | Partner laptop to server LAN IP | Connection refused | Deferred to final verification |
+| 3 | 0.0.0.0 | Server laptop to its own LAN IP | LOCAL | Server logged `Reply to 192.168.100.8:51624: LOCAL`. Client printed `LOCAL`. |
+| 4 | 0.0.0.0 | Partner laptop to server LAN IP | REMOTE | Deferred to final verification |
 
 ## Questions for the team's report
 
