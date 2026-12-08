@@ -2,26 +2,19 @@
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Path
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .auth import CurrentUser
 from .database import SessionLocal
-from .models import ExperimentProfile, User
+from .models import ExperimentProfile
 
 MAX_ID = 2_147_483_647
-OwnerID = Annotated[int, Query(gt=0, le=MAX_ID)]
 RecordID = Annotated[int, Path(gt=0, le=MAX_ID)]
 
-
-def loopback_only(request: Request) -> None:
-    # Until authentication is added, expose development records only to this PC.
-    if request.client is None or request.client.host != "127.0.0.1":
-        raise HTTPException(403, "Records are currently available over loopback only.")
-
-
-router = APIRouter(prefix="/records", tags=["records"], dependencies=[Depends(loopback_only)])
+router = APIRouter(prefix="/records", tags=["records"])
 
 
 def get_session():
@@ -72,20 +65,18 @@ def find_profile(session: Session, record_id: int, owner_id: int) -> ExperimentP
 
 
 @router.get("", response_model=ProfileListResponse)
-def list_profiles(owner_id: OwnerID, session: DatabaseSession):
+def list_profiles(user: CurrentUser, session: DatabaseSession):
     profiles = session.scalars(
         select(ExperimentProfile)
-        .where(ExperimentProfile.owner_id == owner_id)
+        .where(ExperimentProfile.owner_id == user["id"])
         .order_by(ExperimentProfile.id)
     ).all()
     return {"data": profiles}
 
 
 @router.post("", status_code=201, response_model=ProfileResponse)
-def create_profile(profile: ProfileInput, owner_id: OwnerID, session: DatabaseSession):
-    if session.get(User, owner_id) is None:
-        raise HTTPException(404, "Owner not found.")
-    record = ExperimentProfile(owner_id=owner_id, **profile.model_dump())
+def create_profile(profile: ProfileInput, user: CurrentUser, session: DatabaseSession):
+    record = ExperimentProfile(owner_id=user["id"], **profile.model_dump())
     session.add(record)
     session.flush()
     result = ProfileOutput.model_validate(record)
@@ -94,15 +85,15 @@ def create_profile(profile: ProfileInput, owner_id: OwnerID, session: DatabaseSe
 
 
 @router.get("/{record_id}", response_model=ProfileResponse)
-def get_profile(record_id: RecordID, owner_id: OwnerID, session: DatabaseSession):
-    return {"data": find_profile(session, record_id, owner_id)}
+def get_profile(record_id: RecordID, user: CurrentUser, session: DatabaseSession):
+    return {"data": find_profile(session, record_id, user["id"])}
 
 
 @router.put("/{record_id}", response_model=ProfileResponse)
 def replace_profile(
-    record_id: RecordID, profile: ProfileInput, owner_id: OwnerID, session: DatabaseSession
+    record_id: RecordID, profile: ProfileInput, user: CurrentUser, session: DatabaseSession
 ):
-    record = find_profile(session, record_id, owner_id)
+    record = find_profile(session, record_id, user["id"])
     for field, value in profile.model_dump().items():
         setattr(record, field, value)
     result = ProfileOutput.model_validate(record)
@@ -111,7 +102,7 @@ def replace_profile(
 
 
 @router.delete("/{record_id}")
-def delete_profile(record_id: RecordID, owner_id: OwnerID, session: DatabaseSession):
-    session.delete(find_profile(session, record_id, owner_id))
+def delete_profile(record_id: RecordID, user: CurrentUser, session: DatabaseSession):
+    session.delete(find_profile(session, record_id, user["id"]))
     session.commit()
     return {"ok": True, "data": {"id": record_id}}

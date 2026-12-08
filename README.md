@@ -57,6 +57,8 @@ With PostgreSQL running and its tables created, start FastAPI from the repositor
 
 Open [API docs](http://127.0.0.1:8000/docs) for the request schemas. Health and connection information live at `/api/v1/health` and `/api/v1/whoami`.
 
+In the API docs, register and log in with an email and password using the `/api/v1/auth` routes. The browser stores the login cookie and sends it to protected routes such as `/api/v1/auth/me` and `/api/v1/records`. Each experiment profile belongs to the signed-in user.
+
 ## Overview
 
 Applications that perform well under ideal network conditions may become slow or unreliable when exposed to latency, packet loss, congestion, or limited bandwidth.

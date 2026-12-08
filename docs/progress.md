@@ -73,6 +73,18 @@ The `/api/v1/records` routes list, create, read, replace and delete profiles in 
 
 Live HTTP checks returned 201 for create and 200 for list, read, replace and delete. A direct PostgreSQL query confirmed the replacement persisted. The API returned 404 for the deleted profile and for a lookup under the other test owner. A request via the laptop's Wi-Fi address returned 403. Temporary users and records were cleaned up after testing.
 
+## Stage 11 — Registration and password hashing
+
+`POST /api/v1/auth/register` normalizes email, hashes the password with bcrypt, and creates a user with the default role. Live checks verified bcrypt against the stored hash and confirmed that duplicate email, a supplied role and a password exceeding bcrypt's byte limit each return 400.
+
+## Stage 12 — JWT authentication
+
+Login sets an HttpOnly, SameSite=Strict cookie scoped to `/api/v1`, with a 20-minute HS256 JWT. `COOKIE_SECURE=false` allows Phase 1 HTTP. Login, logout, change password and `/auth/me` all passed over HTTP. Expired and tampered JWTs returned 401. Changing a password invalidates previous tokens and clears the cookie. Logout clears the browser cookie. A saved copy of the token remains valid until expiry or a password change.
+
+## Stage 13 — Role and ownership checks
+
+Middleware verifies the JWT and reads the current role from PostgreSQL. `GET /api/v1/admin/status` returned 401 while signed out, 403 as a normal user and 200 after promoting a disposable test account in the database. Profile routes derive ownership from the signed-in user. A second user could neither read, update nor delete the first user's profile, and attempting to supply another owner's ID in the query had no effect. The test rows were removed after verification.
+
 ## Phase 1 requirements and evidence
 
 Source: the six-page ITU Phase 1 manual, *Backend, Database & Sockets*. Stage numbers refer to the team's development plan.

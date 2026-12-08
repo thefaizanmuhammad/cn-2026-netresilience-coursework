@@ -10,8 +10,10 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
+from .auth import COOKIE_NAME, CurrentUser, authenticate, router as auth_router
 from .database import database_reachable
 from .records import router as records_router
 
@@ -19,6 +21,7 @@ app = FastAPI(title="NetResilience", version="1.0.0")
 logger = logging.getLogger(__name__)
 server_ip = str(IPv4Address(os.environ["SERVER_IP"]))
 app.include_router(records_router, prefix="/api/v1")
+app.include_router(auth_router, prefix="/api/v1")
 
 
 def error_response(status_code: int, message: str, details=None, headers=None):
@@ -47,6 +50,29 @@ async def http_error(request: Request, error: HTTPException):
 async def database_error(request: Request, error: SQLAlchemyError):
     logger.error("Database operation failed: %s", type(error).__name__)
     return error_response(500, "Database operation failed.")
+
+
+@app.middleware("http")
+async def authorize(request: Request, call_next):
+    path = request.url.path.rstrip("/")
+    admin_route = path == "/api/v1/admin" or path.startswith("/api/v1/admin/")
+    records_route = path == "/api/v1/records" or path.startswith("/api/v1/records/")
+    if admin_route or records_route or path in ("/api/v1/auth/me", "/api/v1/auth/change-password"):
+        try:
+            user = await run_in_threadpool(authenticate, request.cookies.get(COOKIE_NAME))
+        except SQLAlchemyError as error:
+            return await database_error(request, error)
+        if user is None:
+            return error_response(401, "Sign in required.")
+        if admin_route and user["role"] != "admin":
+            return error_response(403, "Administrator role required.")
+        request.state.user = user
+    return await call_next(request)
+
+
+@app.get("/api/v1/admin/status")
+def admin_status(user: CurrentUser):
+    return {"ok": True, "data": user}
 
 
 @app.get("/api/v1/health")
