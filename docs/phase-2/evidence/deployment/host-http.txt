@@ -1,0 +1,5 @@
+DESKTOP-T8GR810
+{"ok":true,"data":{"hostname":"BSCS25040-api","ip":"192.168.40.20","database":true}}
+http://192.168.40.10/api/v1/health HTTP 200 local=192.168.40.1 peer=192.168.40.10
+{"ok":true,"data":{"client_ip":"192.168.40.10","server_ip":"192.168.40.20","location":"remote"}}
+http://192.168.40.10/api/v1/whoami HTTP 200 local=192.168.40.1 peer=192.168.40.10

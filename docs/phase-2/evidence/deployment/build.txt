@@ -1,0 +1,20 @@
+
+> build
+> vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 44 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.54 kB │ gzip:  0.34 kB
+dist/assets/ibm-plex-sans-latin-400-normal-CYLoc0-x.woff    22.10 kB
+dist/assets/ibm-plex-sans-latin-400-normal-CDDApCn2.woff2   22.58 kB
+dist/assets/ibm-plex-sans-latin-600-normal-Cu4Hd6ag.woff    23.87 kB
+dist/assets/ibm-plex-sans-latin-500-normal-BgVn5rGT.woff    23.91 kB
+dist/assets/ibm-plex-sans-latin-500-normal-6ng42L7E.woff2   24.18 kB
+dist/assets/ibm-plex-sans-latin-600-normal-CuJfVYMP.woff2   24.25 kB
+dist/assets/index-Wc5f1N-3.css                               6.64 kB │ gzip:  2.28 kB
+dist/assets/index-BQrPCxzP.js                              106.93 kB │ gzip: 40.46 kB
+
+✓ built in 945ms

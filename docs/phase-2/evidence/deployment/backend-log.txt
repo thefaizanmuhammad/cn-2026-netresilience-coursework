@@ -1,0 +1,13 @@
+BSCS25040-api
+Started netresilience.service - NetResilience FastAPI.
+[2026-12-25 10:34:01 +0000] [863] [INFO] Starting gunicorn 27.0.1
+[2026-12-25 10:34:01 +0000] [863] [INFO] Listening at: http://192.168.40.20:8000 (863)
+[2026-12-25 10:34:01 +0000] [863] [INFO] Using worker: deployment.worker.LabWorker
+[2026-12-25 10:34:02 +0000] [870] [INFO] Booting worker with pid: 870
+[2026-12-25 10:34:08 +0000] [870] [INFO] Started server process [870]
+[2026-12-25 10:34:08 +0000] [870] [INFO] Waiting for application startup.
+[2026-12-25 10:34:08 +0000] [870] [INFO] Application startup complete.
+[2026-12-25 10:34:34 +0000] [870] [INFO] whoami tcp_peer=192.168.40.10 X-Real-IP='192.168.40.1' X-Forwarded-For='192.168.40.1' server=192.168.40.20
+USER             COMMAND             PID    PPID
+netresilience    gunicorn            863       1
+netresilience    gunicorn            870     863

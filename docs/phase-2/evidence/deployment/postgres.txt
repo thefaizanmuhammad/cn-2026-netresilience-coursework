@@ -1,0 +1,38 @@
+BSCS25040-api
+{'loop': 'auto', 'http': 'auto', 'proxy_headers': False}
+root root 600 /etc/netresilience/api.env
+ listen_addresses 
+------------------
+ localhost
+(1 row)
+
+ password_encryption 
+---------------------
+ scram-sha-256
+(1 row)
+
+ type  |    database     |    user_name    |  address  |  auth_method  | error 
+-------+-----------------+-----------------+-----------+---------------+-------
+ local | {all}           | {netresilience} |           | reject        | 
+ host  | {netresilience} | {netresilience} | 127.0.0.1 | scram-sha-256 | 
+ host  | {all}           | {netresilience} | all       | reject        | 
+(3 rows)
+
+                  List of relations
+ Schema |        Name         | Type  |     Owner     
+--------+---------------------+-------+---------------
+ public | experiment_profiles | table | netresilience
+ public | users               | table | netresilience
+(2 rows)
+
+    usename    | client_addr |    datname    
+---------------+-------------+---------------
+ netresilience | 127.0.0.1   | netresilience
+(1 row)
+
+enabled
+enabled
+enabled
+               total        used        free      shared  buff/cache   available
+Mem:             961         439          98          27         610         522
+Swap:              0           0           0
