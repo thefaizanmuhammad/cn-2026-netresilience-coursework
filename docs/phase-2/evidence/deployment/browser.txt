@@ -1,0 +1,21 @@
+health { hostname: 'BSCS25040-api', ip: '192.168.40.20', database: true }
+whoami {
+  client_ip: '192.168.40.10',
+  server_ip: '192.168.40.20',
+  location: 'remote'
+}
+PASS guest GET/POST 401, protected redirect, registration 201, login 200, HttpOnly cookie, /me role user
+PASS deep link reload, profile POST 201, list after reload, matching PostgreSQL row
+PASS password change, old cookie and password rejected, new password accepted
+Before reboot BSCS25040-web
+6dd87b96-c63e-43f8-b2a9-08b8acbdd9cf BSCS25040-api
+66162205-1ec3-4232-af7d-a3b0d9b67a6e
+After reboot BSCS25040-web
+e6b20e96-fc0d-45b1-95f4-2c85cfdb70ee BSCS25040-api
+73e1869a-533b-4da6-afe0-9289433736e0
+PASS after both boot IDs changed: authenticated browser reload, same owner and row, database reachable
+PASS logout, subsequent 401, no page errors. Browser request URLs: http://192.168.40.10/api/v1/health http://192.168.40.10/api/v1/whoami http://192.168.40.10/profiles/new http://192.168.40.10/assets/index-BQrPCxzP.js http://192.168.40.10/assets/index-Wc5f1N-3.css http://192.168.40.10/assets/ibm-plex-sans-latin-400-normal-CDDApCn2.woff2 http://192.168.40.10/api/v1/auth/me http://192.168.40.10/mark.svg http://192.168.40.10/assets/ibm-plex-sans-latin-600-normal-CuJfVYMP.woff2 http://192.168.40.10/assets/ibm-plex-sans-latin-500-normal-6ng42L7E.woff2 http://192.168.40.10/register http://192.168.40.10/api/v1/auth/register http://192.168.40.10/api/v1/auth/login http://192.168.40.10/api/v1/records http://192.168.40.10/topology.svg http://192.168.40.10/profiles http://192.168.40.10/change-password http://192.168.40.10/api/v1/auth/change-password http://192.168.40.10/api/v1/auth/logout
+Disposable test cleanup BEGIN
+DELETE 1
+DELETE 1
+COMMIT

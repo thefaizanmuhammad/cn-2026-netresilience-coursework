@@ -2,13 +2,27 @@
 
 **Network Resilience and Transport Performance Testing Platform**
 
-A Computer Networks semester project designed to investigate how network conditions affect real TCP and UDP communication through controlled experiments, custom socket programming, and packet-level analysis.
+Faizan Muhammad (BSCS25040) and Hassan Malik (BSCS25133) · Computer Networks · Information Technology University, Lahore
+
+## Phase 2
+
+The web application stores owner-specific TCP and UDP experiment settings. Saving a profile does not run a measurement. The Python socket programs remain separate.
+
+**Lab access** — Start both registered Ubuntu guests, then open [NetResilience on VM1](http://192.168.40.10/). Register and sign in, create a profile, and reload the list. [Health through Nginx](http://192.168.40.10/api/v1/health) should return `BSCS25040-api` and `database: true`. These private addresses are reachable on the configured host-only network.
+
+[PDF report](docs/phase-2/NetResilience-Phase-2.pdf) · [Editable report](docs/phase-2/NetResilience-Phase-2.html) · [Evidence and checks](docs/progress.md#phase-2) · [VM deployment](docs/phase-2/deployment.md)
+
+For local development, complete the [Windows setup](#windows-setup), then [start Vue](#run-the-frontend).
+
+The deployed browser sends relative API calls to Nginx on VM1. Nginx forwards them to `api.lab.local:8000` on VM2. Only the backend connects to PostgreSQL on VM2's loopback interface. This phase uses HTTP on an isolated lab network. Use disposable credentials.
 
 ## Repository layout
 
 | Directory | Purpose |
 | --- | --- |
 | `backend/app/` | FastAPI application and PostgreSQL integration |
+| `frontend/` | Vue 3, Vue Router, native fetch and the Vite development proxy |
+| `deployment/` | Netplan snapshots, Nginx, systemd, worker, PostgreSQL settings and dependency lock |
 | `sockets/` | Course TCP server and client for the four connection tests |
 | `network_engine/` | Standalone NetResilience TCP and UDP measurement programs |
 | `tests/` | Repeatable checks for implemented features |
@@ -52,12 +66,38 @@ The first command checks database connectivity. The second creates the tables if
 With PostgreSQL running and its tables created, start FastAPI from the repository root.
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --no-proxy-headers
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers
 ```
 
 Open [API docs](http://127.0.0.1:8000/docs) for the request schemas. Health and connection information live at `/api/v1/health` and `/api/v1/whoami`.
 
 In the API docs, register and log in with an email and password using the `/api/v1/auth` routes. The browser stores the login cookie and sends it to protected routes such as `/api/v1/auth/me` and `/api/v1/records`. Each experiment profile belongs to the signed-in user.
+
+### Run the frontend
+
+Use Node.js 24 and keep `COOKIE_SECURE=false` for local HTTP. With FastAPI running, open another PowerShell terminal in the repository root.
+
+```powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run dev -- --port 5173 --strictPort
+```
+
+Open [the local app](http://localhost:5173). Vite forwards `/api` to FastAPI on port 8000. Register, sign in, save a profile and refresh the list.
+
+### Browser tests
+
+Use a test database. The [local test](tests/local-flow.cjs) creates two disposable accounts, checks ownership and removes its test data. Run in a third terminal with Chrome installed. Playwright stays outside the checkout.
+
+```powershell
+curl.exe -fsS http://localhost:5173/api/v1/health
+npm.cmd --prefix frontend run build
+$tools = Join-Path $env:TEMP 'netresilience-test-tools'
+npm.cmd install --prefix $tools --no-save playwright@1.62.1
+$env:NODE_PATH = Join-Path $tools 'node_modules'
+node tests/local-flow.cjs
+```
+
+The runner writes screenshots under `frontend/.screenshots/local`. The [deployment guide](docs/phase-2/deployment.md#repeat-the-deployment-test) covers the separate VM reboot test.
 
 ### Run a TCP measurement
 
@@ -87,7 +127,9 @@ python network_engine/udp_client.py 127.0.0.1 --count 20 --bytes 256
 
 The receiver listens on UDP port 9002. The sender reports application RTT for replies received within 250 ms. The missed-reply rate covers the whole round trip, so a missed reply can reflect loss in either direction or a late reply.
 
-## Overview
+## Longer term project goals
+
+The following proposal describes the wider coursework. The two-VM Phase 2 implementation is documented above. Network emulation, automated execution, packet analysis, HTTPS and containers are outside this submission.
 
 Applications that perform well under ideal network conditions may become slow or unreliable when exposed to latency, packet loss, congestion, or limited bandwidth.
 

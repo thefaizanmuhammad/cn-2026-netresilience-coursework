@@ -1,0 +1,19 @@
+BSCS25040-api
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+enp0s3           UP             08:00:27:b3:34:66 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+enp0s8           UP             08:00:27:89:3e:f9 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp0s3           UP             10.0.2.15/24 metric 100 fd17:625c:f037:2:a00:27ff:feb3:3466/64 fe80::a00:27ff:feb3:3466/64 
+enp0s8           UP             192.168.40.20/24 fe80::a00:27ff:fe89:3ef9/64 
+default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15 metric 100 
+10.0.2.2 dev enp0s3 proto dhcp scope link src 10.0.2.15 metric 100 
+192.168.40.0/24 dev enp0s8 proto kernel scope link src 192.168.40.20 
+192.168.100.1 via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+192.168.40.10 dev enp0s8 lladdr 08:00:27:4b:73:3f REACHABLE 
+192.168.40.1 dev enp0s8 lladdr 0a:00:27:00:00:38 REACHABLE 
+10.0.2.2 dev enp0s3 lladdr 52:54:00:12:35:00 STALE 
+fd17:625c:f037:2::2 dev enp0s3 lladdr 52:54:00:12:35:00 router STALE 
+fe80::2 dev enp0s3 lladdr 52:54:00:12:35:00 router STALE 
+active
+status: done

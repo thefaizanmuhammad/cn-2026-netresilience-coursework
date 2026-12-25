@@ -1,0 +1,20 @@
+[Unit]
+Description=NetResilience FastAPI
+Wants=network-online.target postgresql@16-main.service
+After=network-online.target postgresql@16-main.service
+
+[Service]
+User=netresilience
+Group=netresilience
+WorkingDirectory=/opt/netresilience
+EnvironmentFile=/etc/netresilience/api.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/netresilience/venv/bin/gunicorn --bind 192.168.40.20:8000 --workers 1 --worker-class deployment.worker.LabWorker --forwarded-allow-ips= --no-control-socket --timeout 60 backend.app.main:app
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

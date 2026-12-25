@@ -1,5 +1,100 @@
 # NetResilience progress
 
+## Phase 2
+
+[Report](phase-2/NetResilience-Phase-2.pdf) · [Local setup](../README.md#windows-setup) · [VM deployment](phase-2/deployment.md)
+
+| Test | Result | Evidence |
+| --- | --- | --- |
+| Local integration | Two accounts saved TCP and UDP profiles. Cross-account requests returned 404. | [Local screenshots](phase-2/evidence/local/) |
+| Network | Both guests exchanged pings and VM1 resolved api.lab.local. | [Network captures and exports](phase-2/evidence/network/) |
+| Deployment | Login, password change and logout passed. The saved row survived both reboots. | [Browser log](phase-2/evidence/deployment/browser.txt) |
+| Service checks | The home page, health and whoami returned HTTP 200 through VM1. | [Final checks](phase-2/evidence/deployment/final-smoke.txt) |
+
+<details>
+<summary>Report figures and original evidence</summary>
+
+| Figures | Direct captures |
+|---|---|
+| 1–2 | Addresses on [web](phase-2/evidence/network/web-address.png) and [api](phase-2/evidence/network/api-address.png) |
+| 3–4 | Links, routes and neighbours on [web](phase-2/evidence/network/web-routes.png) and [api](phase-2/evidence/network/api-routes.png) |
+| 5–7 | [Web to API](phase-2/evidence/network/web-ping.png), [API to web](phase-2/evidence/network/api-ping.png) and [local name resolution](phase-2/evidence/network/web-resolution.png) |
+| 8–9 | Listening services on [api](phase-2/evidence/deployment/api-listeners.png) and [web](phase-2/evidence/deployment/web-listeners.png) |
+| 10–11 | [Login](phase-2/evidence/deployment/chrome-login.png) and [profile form](phase-2/evidence/deployment/profile-form.png) |
+| 12 | [Saved profile after reboot](phase-2/evidence/deployment/profiles-after-reboot.png) |
+| 13 | [Nginx](phase-2/evidence/deployment/nginx.png) |
+| 14–15 | [Health](phase-2/evidence/deployment/chrome-health.png) and [whoami](phase-2/evidence/deployment/chrome-whoami.png) through VM1 |
+| 16 | [Backend TCP peer and forwarded addresses](phase-2/evidence/deployment/tcp-peer.png) |
+
+The [deployment folder](phase-2/evidence/deployment/) contains the original screenshots, HTTP responses and service logs. Files named `chrome-*` include the address bar. The other browser images show only the viewport. Guest console captures show the hostname.
+
+</details>
+
+<details>
+<summary>Phase 2 requirements and verification</summary>
+
+### Sections 1 and 2 — Architecture and fixed stack
+
+| Requirement | Finding | Support |
+|---|---|---|
+| Two machines, plain HTTP, browser contacts VM1 only | Verified | [Browser origins](phase-2/evidence/deployment/browser.txt), [Windows connections](phase-2/evidence/deployment/host-http.txt) |
+| Python socket programs | Inspected | [Course TCP](../sockets/server.py), [TCP measurements](../network_engine/tcp_client.py), [UDP measurements](../network_engine/udp_client.py) |
+| Vue 3, Vite, Vue Router and native fetch | Inspected | [Packages](../frontend/package.json), [router](../frontend/src/router/index.js), [fetch](../frontend/src/services/api.js) |
+| Python 3.12, FastAPI, PyJWT, bcrypt, Fernet and python-dotenv | Verified | [Installed versions](../deployment/requirements-linux.lock), [worker start](phase-2/evidence/deployment/api-install.txt) |
+| PostgreSQL 16, SQLAlchemy and psycopg2-binary | Verified | [Database configuration](../backend/app/database.py), [cluster and listener](phase-2/evidence/deployment/api-after-reboot.txt), [tables](phase-2/evidence/deployment/postgres.txt) |
+| Nginx, Gunicorn with Uvicorn, systemd and API port 8000 | Verified | [VM1 listeners](phase-2/evidence/deployment/web-listeners.png), [VM2 listeners](phase-2/evidence/deployment/api-listeners.png), [worker](../deployment/worker.py) |
+| Single repository, .env ignored | Inspected | [Git exclusions](../.gitignore), [placeholder template](../.env.example). The private environment file is excluded. |
+| Docker and Compose | Outside Phase 2 | The stack table places containers in Phase 3. |
+
+### Sections 3.1 and 3.2 — Frontend and local integration
+
+| Requirement | Finding | Support |
+|---|---|---|
+| Registration, login and password change | Verified | [Shared form](../frontend/src/components/AccountForm.vue), [browser results](phase-2/evidence/deployment/browser.txt) |
+| Authenticated profile form with at least three fields | Verified | [All seven fields](../frontend/src/views/CreateProfileView.vue), [form](phase-2/evidence/deployment/profile-form.png), [validation](phase-2/evidence/local/validation.png) |
+| POST and GET records, persistent listing | Verified | [Service](../frontend/src/services/records.js), [list](../frontend/src/views/ProfilesView.vue), [post-reboot record](phase-2/evidence/deployment/profiles-after-reboot.png) |
+| Relative /api/v1 URLs, no frontend secrets or cryptography | Inspected | [API client](../frontend/src/services/api.js), [auth endpoints](../frontend/src/services/auth.js), [server encryption](../backend/app/records.py) |
+| Login cookie and GET /api/v1/auth/me for identity and role | Verified | [Session management](../frontend/src/composables/useAuth.js), [HttpOnly and role assertions](phase-2/evidence/deployment/browser.txt) |
+| Local Vite proxy /api to 127.0.0.1:8000 without extra CORS | Verified | [Vite configuration](../frontend/vite.config.js), [local checks](../README.md#browser-tests) |
+| Laptop frontend and backend work together | Verified | [Test runner](../tests/local-flow.cjs), [saved list](phase-2/evidence/local/profiles.png), [other account](phase-2/evidence/local/second-account.png) |
+| COOKIE_SECURE=false on lab HTTP | Verified | [Server cookie logic](../backend/app/auth.py), [deployment generator](../deployment/postgresql/bootstrap.py), [cookie assertions](../tests/deployed-flow.cjs) |
+| Production build and dist transfer to VM1 | Verified | [Build output](phase-2/evidence/deployment/build.txt), [SCP procedure](phase-2/deployment.md), [served bundle](phase-2/evidence/deployment/final-smoke.txt) |
+
+### Sections 3.3 through 3.6 — VM deployment
+
+| Requirement | Finding | Support |
+|---|---|---|
+| Lower roll BSCS25040, 192.168.40.0/24, host .1, DHCP disabled | Verified | [VirtualBox export](phase-2/evidence/network/host-only.txt), [address table](phase-2/deployment.md#addressing) |
+| Ubuntu Server 24.04, no desktop, paired NAT and host-only interfaces | Verified | [Provisioning](phase-2/deployment.md#addressing), [adapter export](phase-2/evidence/network/adapters.txt), [VM1 OS](phase-2/evidence/network/web-address.png), [VM2 OS](phase-2/evidence/network/api-address.png) |
+| BSCS25040-web .10/24 and BSCS25040-api .20/24, static netplan and no host-only gateway | Verified | [Web netplan](../deployment/netplan/BSCS25040-web.yaml), [API netplan](../deployment/netplan/BSCS25040-api.yaml), [web routes](phase-2/evidence/network/web-routes.png), [API routes](phase-2/evidence/network/api-routes.png) |
+| VM1 hosts mapping and ping by name | Verified | [hosts, getent and ping](phase-2/evidence/network/web-resolution.png) |
+| Persistent Gunicorn and Uvicorn at 192.168.40.20:8000 | Verified | [Unit](../deployment/systemd/netresilience.service), [journal](phase-2/evidence/deployment/backend-log.txt) |
+| PostgreSQL localhost and app role limited to 127.0.0.1/32 using SCRAM | Verified | [HBA rules](../deployment/postgresql/pg_hba.lab.conf), [live rules and client address](phase-2/evidence/deployment/postgres.txt) |
+| Backend connects over loopback TCP | Verified | [pg_stat_activity](phase-2/evidence/deployment/postgres.txt) |
+| Nginx serves /var/www/app on port 80 and falls back to index.html | Verified | [Active site](phase-2/evidence/deployment/nginx.png), [deep-link refresh](phase-2/evidence/deployment/browser.txt) |
+| Proxy /api/ to api.lab.local:8000 preserving path, Host, X-Real-IP and X-Forwarded-For | Verified | [Site](../deployment/nginx/lab), [headers](phase-2/evidence/deployment/backend-log.txt) |
+| /whoami through VM1 with original peer preserved | Verified | [JSON](phase-2/evidence/deployment/whoami.json), [proxy settings](../deployment/worker.py), [journal](phase-2/evidence/deployment/tcp-peer.png) |
+
+### Sections 4 through 6 — Report and completion checks
+
+| Required evidence or outcome | Finding | Location |
+|---|---|---|
+| Addressing, MACs, default routes, ip addr, ip link, ip route and ip neigh | Verified | Report pp. 2–3 and [VM1](phase-2/evidence/network/BSCS25040-web.txt) / [VM2](phase-2/evidence/network/BSCS25040-api.txt) command exports |
+| Both guests ping each other and resolve the API on VM1 | Verified | Report p. 4, [forward](phase-2/evidence/network/web-ping.png), [reverse](phase-2/evidence/network/api-ping.png), [resolution](phase-2/evidence/network/web-resolution.png) |
+| sudo ss -tulnp on both VMs | Verified | Report p. 5, [web](phase-2/evidence/deployment/web-listeners.png) and [API](phase-2/evidence/deployment/api-listeners.png) |
+| Browser through VM1, login, form, records | Verified | Report p. 6, [actual browser requests](phase-2/evidence/deployment/browser.txt) |
+| Health via VM1 gives VM2 hostname and database true | Verified | [Windows curl](phase-2/evidence/deployment/final-smoke.txt), report p. 7 |
+| Backend peer .10 and forwarded laptop .1 | Verified | [Backend journal](phase-2/evidence/deployment/backend-log.txt), report p. 7 |
+| PostgreSQL and backend return automatically after reboot | Verified | [Changed boot IDs and matching database row](phase-2/evidence/deployment/browser.txt), [active services](phase-2/evidence/deployment/api-after-reboot.txt) |
+| Q1 subnet, Q2 lookup order, Q3 bind choices, Q4 TCP peer, Q5 browser origin | Addressed | [Report p. 8](phase-2/NetResilience-Phase-2.pdf#page=8). [Live NSS order](phase-2/evidence/deployment/final-smoke.txt) |
+| Hostname visible in the prompt of every screenshot | **Partial** | All VM console captures show hostnames. The new browser images show VM1 URLs. The filled form and saved list lack address bars. Browser captures omit the shell prompt. For full prompt evidence, capture the browser and VM terminal together. |
+
+</details>
+
+## Phase 1 historical notes
+
+The original stage notes and partner-laptop socket checklist below refer to Phase 1. The Phase 2 VM tests are recorded separately.
+
 ## Stage 1 — Project structure
 
 Set up folders for the backend, the course socket exercise, the TCP/UDP experiments, and tests. The README now links to this log. Git ignores both `.env` and `backend/.env`.

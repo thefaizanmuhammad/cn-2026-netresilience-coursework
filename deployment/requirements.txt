@@ -1,0 +1,3 @@
+-r ../backend/requirements.txt
+gunicorn==27.0.1
+uvicorn-worker==0.4.0

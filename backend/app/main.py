@@ -90,6 +90,13 @@ def health():
 @app.get("/api/v1/whoami")
 def whoami(request: Request):
     client_ip = request.client.host if request.client else None
+    # Only VM1 supplies proxy metadata. Never use it to authorize requests.
+    if client_ip and client_ip == os.getenv("TRUSTED_PROXY_IP"):
+        logging.getLogger("uvicorn.error").info(
+            "whoami tcp_peer=%s X-Real-IP=%r X-Forwarded-For=%r server=%s",
+            client_ip, request.headers.get("x-real-ip", "")[:64],
+            request.headers.get("x-forwarded-for", "")[-128:], server_ip,
+        )
     location = "local" if client_ip in ("127.0.0.1", server_ip) else "remote"
     return {
         "ok": True,

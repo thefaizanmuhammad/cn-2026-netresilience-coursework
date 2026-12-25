@@ -1,0 +1,19 @@
+{"ok":true,"data":{"hostname":"BSCS25040-api","ip":"192.168.40.20","database":true}}
+Started netresilience.service - NetResilience FastAPI.
+[2026-12-25 10:27:23 +0000] [6716] [INFO] Starting gunicorn 27.0.1
+[2026-12-25 10:27:23 +0000] [6716] [INFO] Listening at: http://192.168.40.20:8000 (6716)
+[2026-12-25 10:27:23 +0000] [6716] [INFO] Using worker: deployment.worker.LabWorker
+[2026-12-25 10:27:23 +0000] [6719] [INFO] Booting worker with pid: 6719
+[2026-12-25 10:27:25 +0000] [6719] [INFO] Started server process [6719]
+[2026-12-25 10:27:25 +0000] [6719] [INFO] Waiting for application startup.
+[2026-12-25 10:27:25 +0000] [6719] [INFO] Application startup complete.
+active
+active
+active
+USER                 PID    PPID COMMAND
+netresilience       6716       1 gunicorn
+netresilience       6719    6716 gunicorn
+No broken requirements found.
+Python 3.12.3
+LISTEN 0      200        127.0.0.1:5432      0.0.0.0:*    users:(("postgres",pid=6166,fd=6))                           
+LISTEN 0      2048   192.168.40.20:8000      0.0.0.0:*    users:(("gunicorn",pid=6719,fd=3),("gunicorn",pid=6716,fd=3))

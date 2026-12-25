@@ -1,0 +1,21 @@
+BSCS25040-api
+73e1869a-533b-4da6-afe0-9289433736e0
+enabled
+enabled
+enabled
+active
+active
+active
+Netid State  Recv-Q Send-Q    Local Address:Port Peer Address:PortProcess                                                     
+udp   UNCONN 0      0            127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=488,fd=16))                  
+udp   UNCONN 0      0         127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=488,fd=14))                  
+udp   UNCONN 0      0      10.0.2.15%enp0s3:68        0.0.0.0:*    users:(("systemd-network",pid=622,fd=22))                  
+tcp   LISTEN 0      4096         127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=488,fd=17))                  
+tcp   LISTEN 0      2048      192.168.40.20:8000      0.0.0.0:*    users:(("gunicorn",pid=870,fd=3),("gunicorn",pid=863,fd=3))
+tcp   LISTEN 0      4096            0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=882,fd=3),("systemd",pid=1,fd=91))      
+tcp   LISTEN 0      4096      127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=488,fd=15))                  
+tcp   LISTEN 0      200           127.0.0.1:5432      0.0.0.0:*    users:(("postgres",pid=768,fd=6))                          
+tcp   LISTEN 0      4096               [::]:22           [::]:*    users:(("sshd",pid=882,fd=4),("systemd",pid=1,fd=92))      
+               total        used        free      shared  buff/cache   available
+Mem:             961         382         477          14         258         579
+Swap:              0           0           0

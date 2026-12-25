@@ -1,0 +1,33 @@
+2026-12-25T19:23:59.7844729+05:00
+DESKTOP-T8GR810
+http://192.168.40.10/ HTTP 200 source=192.168.40.1 peer=192.168.40.10
+    <title>NetResilience</title>
+    <script type="module" crossorigin src="/assets/index-BQrPCxzP.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Wc5f1N-3.css">
+{"ok":true,"data":{"hostname":"BSCS25040-api","ip":"192.168.40.20","database":true}}
+http://192.168.40.10/api/v1/health HTTP 200 source=192.168.40.1 peer=192.168.40.10
+{"ok":true,"data":{"client_ip":"192.168.40.10","server_ip":"192.168.40.20","location":"remote"}}
+http://192.168.40.10/api/v1/whoami HTTP 200 source=192.168.40.1 peer=192.168.40.10
+BSCS25040-web
+hosts:          files dns
+192.168.40.20   api.lab.local
+Id=nginx.service
+ActiveState=active
+UnitFileState=enabled
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*    users:(("nginx",pid=708,fd=5),("nginx",pid=704,fd=5))
+BSCS25040-api
+hosts:          files dns
+Id=netresilience.service
+ActiveState=active
+UnitFileState=enabled
+
+Id=postgresql.service
+ActiveState=active
+UnitFileState=enabled
+
+Id=postgresql@16-main.service
+ActiveState=active
+UnitFileState=enabled
+LISTEN 0      2048   192.168.40.20:8000      0.0.0.0:*    users:(("gunicorn",pid=874,fd=3),("gunicorn",pid=868,fd=3))
+LISTEN 0      200        127.0.0.1:5432      0.0.0.0:*    users:(("postgres",pid=806,fd=6))                          
+[2026-12-25 14:24:01 +0000] [874] [INFO] whoami tcp_peer=192.168.40.10 X-Real-IP='192.168.40.1' X-Forwarded-For='192.168.40.1' server=192.168.40.20

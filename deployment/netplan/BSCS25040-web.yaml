@@ -1,0 +1,15 @@
+network:
+  version: 2
+  ethernets:
+    internet:
+      match:
+        macaddress: "08:00:27:1b:1a:94"
+      dhcp4: true
+    lab:
+      match:
+        macaddress: "08:00:27:4b:73:3f"
+      addresses:
+      - "192.168.40.10/24"
+      dhcp4: false
+      dhcp6: false
+      accept-ra: false
