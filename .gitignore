@@ -221,3 +221,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Vue / Vite
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.screenshots/
+
+# Local configuration and lab credentials
+.env.*
+!.env.example
+*.env
+lab_ed25519
+*.pem
+*.key
+
+# Virtual machine disks and installation images
+*.vdi
+*.vmdk
+*.vhd
+*.vhdx
+*.iso
+*.ova
